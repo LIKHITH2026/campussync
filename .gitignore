@@ -155,3 +155,8 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# CampusSync temporary files
+backup-before-simplification-*/
+backend/campussync_simple_source.zip
+backend/simplify_campussync.ps1

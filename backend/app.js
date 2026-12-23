@@ -3,47 +3,49 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
-const rateLimit = require('express-rate-limit');
+const { rateLimit } = require('express-rate-limit');
 const connectDB = require('./config/db');
+const authRoutes = require('./routes/authRoutes');
+const venueRoutes = require('./routes/venueRoutes');
+const eventRoutes = require('./routes/eventRoutes');
+const taskRoutes = require('./routes/taskRoutes');
 
 const app = express();
 
-// Connect to database
 connectDB();
 
-// Security and parsing middleware
 app.use(helmet());
-app.use(cors({ origin: process.env.CLIENT_URL }));
-app.use(express.json());
+app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
+app.use(express.json({ limit: '1mb' }));
 
-// Rate limiting: 100 requests per minute per IP
 const limiter = rateLimit({
-  windowMs: 1 * 60 * 1000,
-  max: 100,
+  windowMs: 60 * 1000,
+  limit: 100,
   message: { message: 'Too many requests, please try again later.' }
 });
 app.use(limiter);
 
-// Simple request logger
 app.use((req, res, next) => {
   console.log(`${req.method} ${req.originalUrl}`);
   next();
 });
 
-// Test route
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'CampusSync API is running' });
 });
 
-// 404 handler
-app.use((req, res) => {
-  res.status(404).json({ message: 'Route not found' });
+app.use('/api/auth', authRoutes);
+app.use('/api/venues', venueRoutes);
+app.use('/api/events', eventRoutes);
+app.use('/api/tasks', taskRoutes);
+
+app.use((err, req, res, next) => {
+  console.error('Unhandled API error:', err);
+  res.status(500).json({ message: 'Server error' });
 });
 
-// Error handler
-app.use((err, req, res, next) => {
-  console.error(err);
-  res.status(500).json({ message: 'Server error' });
+app.use((req, res) => {
+  res.status(404).json({ message: 'Route not found' });
 });
 
 const PORT = process.env.PORT || 5000;

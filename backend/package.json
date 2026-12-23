@@ -2,11 +2,14 @@
   "name": "campussync-backend",
   "version": "1.0.0",
   "description": "CampusSync backend API",
-  "main": "app.js",
-  "scripts": {
-    "start": "node app.js",
-    "dev": "nodemon app.js"
-  },
+  "main": "app.js","scripts": {
+  "start": "node app.js",
+  "dev": "nodemon app.js",
+  "seed": "node utils/seed.js",
+  "seed:admin": "node utils/seedAdmin.js",
+  "smoke": "node scripts/smokeTest.js",
+  "race": "node scripts/raceTest.js"
+},
   "keywords": [],
   "author": "",
   "license": "ISC",
